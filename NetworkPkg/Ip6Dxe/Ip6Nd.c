@@ -2039,6 +2039,11 @@ Ip6ProcessRouterAdvertise (
   UINT8                      *Option;
   INTN                       Result;
 
+  // MU_CHANGE [BEGIN] - Track option parsing progress (VULN-220792)
+  UINT32  OldOffset;
+
+  // MU_CHANGE [END] - Track option parsing progress (VULN-220792)
+
   Status = EFI_INVALID_PARAMETER;
 
   if (IpSb->Ip6ConfigInstance.Policy != Ip6ConfigPolicyAutomatic) {
@@ -2048,7 +2053,12 @@ Ip6ProcessRouterAdvertise (
     goto Exit;
   }
 
-  NetbufCopy (Packet, 0, sizeof (Icmp), (UINT8 *)&Icmp);
+  // MU_CHANGE [BEGIN] - Validate Router Advertisement header (VULN-220792)
+  if (NetbufCopy (Packet, 0, sizeof (Icmp), (UINT8 *)&Icmp) != sizeof (Icmp)) {
+    goto Exit;
+  }
+
+  // MU_CHANGE [END] - Validate Router Advertisement header (VULN-220792)
 
   //
   // Validate the incoming Router Advertisement
@@ -2157,8 +2167,17 @@ Ip6ProcessRouterAdvertise (
   //
   // Process Reachable Time and Retrans Timer fields.
   //
-  NetbufCopy (Packet, sizeof (Icmp), sizeof (UINT32), (UINT8 *)&ReachableTime);
-  NetbufCopy (Packet, sizeof (Icmp) + sizeof (UINT32), sizeof (UINT32), (UINT8 *)&RetransTimer);
+  // MU_CHANGE [BEGIN] - Validate Router Advertisement parameters (VULN-220792)
+  if (NetbufCopy (Packet, sizeof (Icmp), sizeof (UINT32), (UINT8 *)&ReachableTime) != sizeof (UINT32)) {
+    goto Exit;
+  }
+
+  if (NetbufCopy (Packet, sizeof (Icmp) + sizeof (UINT32), sizeof (UINT32), (UINT8 *)&RetransTimer) != sizeof (UINT32)) {
+    goto Exit;
+  }
+
+  // MU_CHANGE [END] - Validate Router Advertisement parameters (VULN-220792)
+
   ReachableTime = NTOHL (ReachableTime);
   RetransTimer  = NTOHL (RetransTimer);
 
@@ -2198,19 +2217,35 @@ Ip6ProcessRouterAdvertise (
   // fit within the input packet.
   //
   Offset = 16;
-  while (Offset < (UINT32)Head->PayloadLength) {
-    NetbufCopy (Packet, Offset, sizeof (UINT8), &Type);
+  // MU_CHANGE [BEGIN] - Validate Router Advertisement option header (VULN-220792)
+  while (Offset + sizeof (IP6_OPTION_HEADER) <= (UINT32)Head->PayloadLength) {
+    OldOffset = Offset;
+    if (NetbufCopy (Packet, Offset, sizeof (UINT8), &Type) != sizeof (UINT8)) {
+      goto Exit;
+    }
+
+    // MU_CHANGE [END] - Validate Router Advertisement option header (VULN-220792)
+
     switch (Type) {
       case Ip6OptionEtherSource:
         //
         // Update the neighbor cache
         //
-        NetbufCopy (Packet, Offset, sizeof (IP6_ETHER_ADDR_OPTION), (UINT8 *)&LinkLayerOption);
+        // MU_CHANGE [BEGIN] - Validate source link-layer options (VULN-220792)
+        ZeroMem (&LinkLayerOption, sizeof (IP6_ETHER_ADDR_OPTION));
+        if (NetbufCopy (Packet, Offset, sizeof (IP6_ETHER_ADDR_OPTION), (UINT8 *)&LinkLayerOption) != sizeof (IP6_ETHER_ADDR_OPTION)) {
+          goto Exit;
+        }
 
         //
         // Option size validity ensured by Ip6IsNDOptionValid().
         //
-        ASSERT (LinkLayerOption.Length != 0);
+        if (LinkLayerOption.Length == 0) {
+          goto Exit;
+        }
+
+        // MU_CHANGE [END] - Validate source link-layer options (VULN-220792)
+
         ASSERT (Offset + (UINT32)LinkLayerOption.Length * 8 <= (UINT32)Head->PayloadLength);
 
         ZeroMem (&LinkLayerAddress, sizeof (EFI_MAC_ADDRESS));
@@ -2259,12 +2294,22 @@ Ip6ProcessRouterAdvertise (
         Offset += (UINT32)LinkLayerOption.Length * 8;
         break;
       case Ip6OptionPrefixInfo:
-        NetbufCopy (Packet, Offset, sizeof (IP6_PREFIX_INFO_OPTION), (UINT8 *)&PrefixOption);
+        // MU_CHANGE [BEGIN] - Validate Prefix Information options (VULN-220792)
+        ZeroMem (&PrefixOption, sizeof (IP6_PREFIX_INFO_OPTION));
+        if (NetbufCopy (Packet, Offset, sizeof (IP6_PREFIX_INFO_OPTION), (UINT8 *)&PrefixOption) != sizeof (IP6_PREFIX_INFO_OPTION)) {
+          goto Exit;
+        }
 
         //
         // Option size validity ensured by Ip6IsNDOptionValid().
         //
-        ASSERT (PrefixOption.Length == 4);
+        if (PrefixOption.Length != IP6_PREFIX_INFO_OPTION_LENGTH) {
+          goto Exit;
+        }
+
+        ASSERT (PrefixOption.Length == IP6_PREFIX_INFO_OPTION_LENGTH);
+        // MU_CHANGE [END] - Validate Prefix Information options (VULN-220792)
+
         ASSERT (Offset + (UINT32)PrefixOption.Length * 8 <= (UINT32)Head->PayloadLength);
 
         PrefixOption.ValidLifetime     = NTOHL (PrefixOption.ValidLifetime);
@@ -2433,12 +2478,22 @@ Ip6ProcessRouterAdvertise (
         Offset += sizeof (IP6_PREFIX_INFO_OPTION);
         break;
       case Ip6OptionMtu:
-        NetbufCopy (Packet, Offset, sizeof (IP6_MTU_OPTION), (UINT8 *)&MTUOption);
+        // MU_CHANGE [BEGIN] - Validate MTU options (VULN-220792)
+        ZeroMem (&MTUOption, sizeof (IP6_MTU_OPTION));
+        if (NetbufCopy (Packet, Offset, sizeof (IP6_MTU_OPTION), (UINT8 *)&MTUOption) != sizeof (IP6_MTU_OPTION)) {
+          goto Exit;
+        }
 
         //
         // Option size validity ensured by Ip6IsNDOptionValid().
         //
-        ASSERT (MTUOption.Length == 1);
+        if (MTUOption.Length != IP6_MTU_OPTION_LENGTH) {
+          goto Exit;
+        }
+
+        ASSERT (MTUOption.Length == IP6_MTU_OPTION_LENGTH);
+        // MU_CHANGE [END] - Validate MTU options (VULN-220792)
+
         ASSERT (Offset + (UINT32)MTUOption.Length * 8 <= (UINT32)Head->PayloadLength);
 
         //
@@ -2453,13 +2508,27 @@ Ip6ProcessRouterAdvertise (
         //
         // Silently ignore unrecognized options
         //
-        NetbufCopy (Packet, Offset + sizeof (UINT8), sizeof (UINT8), &Length);
+        // MU_CHANGE [BEGIN] - Validate unknown options (VULN-220792)
+        if (NetbufCopy (Packet, Offset + sizeof (UINT8), sizeof (UINT8), &Length) != sizeof (UINT8)) {
+          goto Exit;
+        }
 
-        ASSERT (Length != 0);
+        if (Length == 0) {
+          goto Exit;
+        }
+
+        // MU_CHANGE [END] - Validate unknown options (VULN-220792)
 
         Offset += (UINT32)Length * 8;
         break;
     }
+
+    // MU_CHANGE [BEGIN] - Guarantee Router Advertisement option progress (VULN-220792)
+    if (Offset <= OldOffset) {
+      goto Exit;
+    }
+
+    // MU_CHANGE [END] - Guarantee Router Advertisement option progress (VULN-220792)
   }
 
   Status = EFI_SUCCESS;
@@ -2595,6 +2664,13 @@ Ip6ProcessRedirect (
   Option          = (UINT8 *)(IcmpDest + 1);
   LinkLayerOption = NULL;
   while (Length > 0) {
+    // MU_CHANGE [BEGIN] - Validate Redirect option header (VULN-220792)
+    if (Length < sizeof (IP6_OPTION_HEADER)) {
+      goto Exit;
+    }
+
+    // MU_CHANGE [END] - Validate Redirect option header (VULN-220792)
+
     switch (*Option) {
       case Ip6OptionEtherTarget:
 
@@ -2621,6 +2697,14 @@ Ip6ProcessRedirect (
 
         break;
     }
+
+    // MU_CHANGE [BEGIN] - Validate Redirect option length (VULN-220792)
+    // RFC 4861 Section 4.6 expresses option lengths in units of 8 octets.
+    if (Length < 8 * OptLen) {
+      goto Exit;
+    }
+
+    // MU_CHANGE [END] - Validate Redirect option length (VULN-220792)
 
     Length -= 8 * OptLen;
     Option += 8 * OptLen;
