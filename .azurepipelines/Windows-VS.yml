@@ -125,7 +125,7 @@ extends:
         Pkgs: 'SecurityPkg'
         Targets: 'DEBUG,RELEASE,NO-TARGET,NOOPT'
         ArchList: $(arch_list)
-      TARGET_EMBEDDED_PRM_MANAGEABILITY_ARM:
+#      TARGET_EMBEDDED_PRM_MANAGEABILITY_ARM:
 #        Pkgs: 'EmbeddedPkg,PrmPkg,ManageabilityPkg'
 #        Targets: 'DEBUG,RELEASE,NO-TARGET,NOOPT'
 #        ArchList: $(arch_list)
