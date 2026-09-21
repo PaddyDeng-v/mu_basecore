@@ -1,0 +1,12 @@
+schemaVersion: 1.0.0
+providers:
+- provider: InventoryAsCode
+  version: 1.0.0
+  metadata:
+    isProduction: true
+    accountableOwners:
+      service: d7548189-c89f-4414-9044-16bb63ea635f
+    routing:
+      defaultAreaPath:
+        org: microsoft
+        path: OS\Core\Base\SPF - Secure Platform Foundation\Project Mu
