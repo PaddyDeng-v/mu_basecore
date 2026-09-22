@@ -1,0 +1,14 @@
+queries:
+  # exclude external submodules, Unit Test and BootGuard requirements
+  -exclude:
+     path:
+      - "MdeModulePkg/Library/BrotliCustomDecompressLib/brotli/"
+      - "BaseTools/Source/C/BrotliCompress/brotli/"
+  # exclude weak hashes used for fingerprinting files, or due to TPM
+  -exclude:
+     path:
+      - "BaseTools/Plugin/OverrideValidation/"
+      - "BaseTools/Source/Python/"
+      - "PolicyServicePkg/Plugins/UpdatePolicyHdr/"
+     opaqueid:
+      - "SM02167"
