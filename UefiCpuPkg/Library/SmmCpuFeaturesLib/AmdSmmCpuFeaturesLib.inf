@@ -33,6 +33,7 @@
   DebugLib
   MmSaveStateLib
   HobLib
+  LocalApicLib
 
 [Guids]
   gSmmBaseHobGuid                ## CONSUMES

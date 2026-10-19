@@ -36,6 +36,7 @@
   PcdLib
   HobLib
   MmSaveStateLib
+  LocalApicLib
 
 [Guids]
   gSmmBaseHobGuid                ## CONSUMES
