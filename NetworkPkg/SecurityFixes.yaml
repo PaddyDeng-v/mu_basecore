@@ -183,3 +183,28 @@ CVE_2023_45237:
     - http://www.openwall.com/lists/oss-security/2024/01/16/2
     - http://packetstormsecurity.com/files/176574/PixieFail-Proof-Of-Concepts.html
     - https://blog.quarkslab.com/pixiefail-nine-vulnerabilities-in-tianocores-edk-ii-ipv6-network-stack.html
+VULN_220792:
+  commit_titles:
+    - "NetworkPkg: Harden IPv6 Neighbor Discovery option parsing"
+    - "NetworkPkg: Add IPv6 Neighbor Discovery option validation tests"
+  cve:
+  date_reported: "2026-08-12"
+  description: "Malformed IPv6 Neighbor Discovery options can cause non-progressing Router Advertisement parsing and denial of service."
+  note: >-
+    EMBARGOED. Tracked as MSRC case 144665 / VULN-220792; no CVE identifier
+    has been recorded here. Validate complete option headers and declared
+    bounds for all option types, check packet-copy results, and enforce parser
+    progress. Well-formed unknown options remain accepted.
+    The finder verified the same defect in tianocore/edk2 master at fc939c7b37.
+    Coordinate upstream disclosure to tianocore/edk2 through MSRC Coordinated
+    Vulnerability Disclosure (CVD). Do not open a public edk2 pull request
+    before MSRC clears disclosure.
+  files_impacted:
+    - NetworkPkg/Ip6Dxe/Ip6Nd.c
+    - NetworkPkg/Ip6Dxe/Ip6Nd.h
+    - NetworkPkg/Ip6Dxe/Ip6Option.c
+    - NetworkPkg/Ip6Dxe/Ip6Option.h
+    - NetworkPkg/Ip6Dxe/GoogleTest/Ip6OptionGoogleTest.cpp
+  links:
+    - https://windowspartners.visualstudio.com/MSCoreUEFI/_git/SECURE_mu_basecore/pullrequest/9256
+    - https://portal.microsofticm.com/imp/v5/incidents/details/31000000713820/summary
