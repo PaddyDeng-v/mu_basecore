@@ -37,6 +37,7 @@
   # MU_CHANGE [BEGIN]
   AuthenticodeLib|SecurityPkg/Library/BaseAuthenticodeLib/BaseAuthenticodeLib.inf
   # MU_CHANGE [END]
+  ImageSecureBootVerificationResultTableLib|SecurityPkg/Library/ImageSecureBootVerificationResultTableLib/ImageSecureBootVerificationResultTableLib.inf
 
   DxeServicesLib|MdePkg/Library/DxeServicesLib/DxeServicesLib.inf
   UefiDriverEntryPoint|MdePkg/Library/UefiDriverEntryPoint/UefiDriverEntryPoint.inf
@@ -215,7 +216,6 @@
   # MU_CHANGE [BEGIN]
   SecurityPkg/Library/BaseAuthenticodeLib/BaseAuthenticodeLib.inf
   # MU_CHANGE [END]
-
   # MU_CHANGE [BEGIN] - ECIT components.
   SecurityPkg/CryptoIndicatorTable/CryptoIndicatorBridgeDxe.inf
   SecurityPkg/CryptoIndicatorTable/CryptoIndicatorTableDxe.inf
@@ -463,6 +463,14 @@
   # Common FV checker/verifier/reporter
   #
   SecurityPkg/FvReportPei/FvReportPei.inf
+
+[Components.AARCH64, Components.X64]
+    SecurityPkg/Test/ShellTest/ImageValidationTestApp/ImageValidationTestApp.inf {
+    <LibraryClasses>
+      UnitTestLib|UnitTestFrameworkPkg/Library/UnitTestLib/UnitTestLib.inf
+      UnitTestPersistenceLib|UnitTestFrameworkPkg/Library/UnitTestPersistenceLibNull/UnitTestPersistenceLibNull.inf
+      UnitTestResultReportLib|UnitTestFrameworkPkg/Library/UnitTestResultReportLib/UnitTestResultReportLibConOut.inf
+  }
 
 [Components.AARCH64]
   SecurityPkg/Tcg/Tcg2StandaloneMmArm/Tcg2StandaloneMmArm.inf
