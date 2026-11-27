@@ -1,0 +1,40 @@
+## @file
+# Controlled KCS recovery test PEIM. LAB ONLY; excluded from normal images.
+#
+# Copyright (c) Microsoft Corporation. All rights reserved.
+# SPDX-License-Identifier: BSD-2-Clause-Patent
+##
+
+[Defines]
+  INF_VERSION                    = 0x0001001d
+  BASE_NAME                      = KcsRecoveryTestPei
+  FILE_GUID                      = D3913A5D-D25D-4B84-ADE4-0ED17FF22BE5
+  MODULE_TYPE                    = PEIM
+  VERSION_STRING                 = 1.0
+  ENTRY_POINT                    = KcsRecoveryTestPeiEntry
+
+[Sources]
+  KcsRecoveryTestPei.c
+  KcsRecoveryTestPei.h
+
+[Packages]
+  MdePkg/MdePkg.dec
+  ManageabilityPkg/ManageabilityPkg.dec
+
+[LibraryClasses]
+  DebugLib
+  IpmiPlatformInitLib
+  ManageabilityTransportHelperLib
+  ManageabilityTransportLib
+  PcdLib
+  PeimEntryPoint
+
+[Guids]
+  gManageabilityProtocolIpmiGuid
+
+[FixedPcd]
+  gManageabilityPkgTokenSpaceGuid.PcdKcsRecoveryTestMode
+  gManageabilityPkgTokenSpaceGuid.PcdKcsStatusCheckTimeout
+
+[Depex]
+  TRUE

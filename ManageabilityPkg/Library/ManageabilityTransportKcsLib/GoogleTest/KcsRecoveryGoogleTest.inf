@@ -1,0 +1,48 @@
+## @file
+# Bounded KCS reset and initial recovery host tests.
+#
+# Copyright (c) Microsoft Corporation. All rights reserved.
+# SPDX-License-Identifier: BSD-2-Clause-Patent
+##
+
+[Defines]
+  INF_VERSION                    = 0x0001001d
+  BASE_NAME                      = KcsRecoveryGoogleTest
+  FILE_GUID                      = 981908A8-15AF-4A7C-850F-D08FD817F64F
+  VERSION_STRING                 = 1.0
+  MODULE_TYPE                    = HOST_APPLICATION
+
+[Sources]
+  KcsRecoveryGoogleTest.cpp
+  ../ManageabilityTransportKcs.c
+  ../KcsCommon.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  ManageabilityPkg/ManageabilityPkg.dec
+  UefiCpuPkg/UefiCpuPkg.dec
+  UnitTestFrameworkPkg/UnitTestFrameworkPkg.dec
+
+[LibraryClasses]
+  GoogleTestLib
+  FunctionMockLib
+  BaseMemoryLib
+  MemoryAllocationLib
+  DebugLib
+  PcdLib
+  IoLib
+  TimerLib
+  ManageabilityTransportHelperLib
+
+[Guids]
+  gManageabilityTransportKcsGuid
+  gManageabilityProtocolIpmiGuid
+  gManageabilityProtocolMctpGuid
+
+[FixedPcd]
+  gEfiMdePkgTokenSpaceGuid.PcdIpmiKcsIoBaseAddress
+  gManageabilityPkgTokenSpaceGuid.PcdIpmiKcsIoCmdAddress
+  gManageabilityPkgTokenSpaceGuid.PcdKcsStatusCheckTimeout
+
+[BuildOptions]
+  MSFT:*_*_*_CC_FLAGS = /EHsc

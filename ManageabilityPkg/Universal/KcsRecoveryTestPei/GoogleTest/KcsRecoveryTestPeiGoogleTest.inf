@@ -1,0 +1,51 @@
+## @file
+# Controlled KCS fault injector and PEIM orchestration host tests.
+#
+# Copyright (c) Microsoft Corporation. All rights reserved.
+# SPDX-License-Identifier: BSD-2-Clause-Patent
+##
+
+[Defines]
+  INF_VERSION                    = 0x0001001d
+  BASE_NAME                      = KcsRecoveryTestPeiGoogleTest
+  FILE_GUID                      = B93C7E74-483F-4230-B2C7-FE657F4EC82E
+  VERSION_STRING                 = 1.0
+  MODULE_TYPE                    = HOST_APPLICATION
+
+[Sources]
+  # The injector C file is included by the harness to substitute only its
+  # fixed-at-build mode accessor, retaining source-file coverage attribution.
+  KcsRecoveryTestPeiGoogleTest.cpp
+  ../../../Library/ManageabilityTransportKcsLib/ManageabilityTransportKcs.c
+  ../../../Library/ManageabilityTransportKcsLib/KcsCommon.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  ManageabilityPkg/ManageabilityPkg.dec
+  UefiCpuPkg/UefiCpuPkg.dec
+  UnitTestFrameworkPkg/UnitTestFrameworkPkg.dec
+
+[LibraryClasses]
+  GoogleTestLib
+  FunctionMockLib
+  BaseMemoryLib
+  MemoryAllocationLib
+  DebugLib
+  PcdLib
+  IoLib
+  TimerLib
+  ManageabilityTransportHelperLib
+
+[Guids]
+  gManageabilityTransportKcsGuid
+  gManageabilityProtocolIpmiGuid
+  gManageabilityProtocolMctpGuid
+
+[FixedPcd]
+  gEfiMdePkgTokenSpaceGuid.PcdIpmiKcsIoBaseAddress
+  gManageabilityPkgTokenSpaceGuid.PcdIpmiKcsIoCmdAddress
+  gManageabilityPkgTokenSpaceGuid.PcdKcsStatusCheckTimeout
+  gManageabilityPkgTokenSpaceGuid.PcdKcsRecoveryTestMode
+
+[BuildOptions]
+  MSFT:*_*_*_CC_FLAGS = /EHsc

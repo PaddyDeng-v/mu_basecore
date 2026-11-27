@@ -130,3 +130,11 @@
   IpmiLib|MdeModulePkg/Library/BaseIpmiLibNull/BaseIpmiLibNull.inf
 
 !include ManageabilityPkg/Manageability.dsc.inc
+
+# Compile-check the lab PEIM in package builds only (no firmware image).
+# Mode remains off unless the consuming platform explicitly opts in.
+[Components.IA32]
+  ManageabilityPkg/Universal/KcsRecoveryTestPei/KcsRecoveryTestPei.inf {
+    <LibraryClasses>
+      ManageabilityTransportLib|ManageabilityPkg/Library/ManageabilityTransportKcsLib/BaseManageabilityTransportKcsPei.inf
+  }

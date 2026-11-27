@@ -107,6 +107,12 @@
   # @Prompt IPMI KCS command/status I/O address
   gManageabilityPkgTokenSpaceGuid.PcdIpmiKcsIoCmdAddress|0|UINT16|0x00000006
 
+  ## TEST ONLY: controlled PEI KCS recovery injection.
+  #  0 = off, 1 = unfinished Get Device ID Write, 2 = unread Get Device ID Read.
+  #  Normal firmware images must not contain the test PEIM.
+  # @Prompt Lab-only KCS recovery test stage
+  gManageabilityPkgTokenSpaceGuid.PcdKcsRecoveryTestMode|0|UINT8|0x00000007
+
   ## This value is the PLDM source and destination terminus ID for transmiting PLDM message.
   # @Prompt PLDM source terminus ID
   gManageabilityPkgTokenSpaceGuid.PcdPldmSourceTerminusId|0|UINT8|0x00000040

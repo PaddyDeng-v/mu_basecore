@@ -21,8 +21,26 @@
   MdePkg/MdePkg.dec
   UnitTestFrameworkPkg/UnitTestFrameworkPkg.dec
 
+[LibraryClasses.common.HOST_APPLICATION]
+  IoLib|MdePkg/Test/Mock/Library/GoogleTest/MockIoLib/MockIoLib.inf
+  TimerLib|UefiCpuPkg/Test/Mock/Library/GoogleTest/MockTimerLib/MockTimerLib.inf
+  ManageabilityTransportHelperLib|ManageabilityPkg/Library/BaseManageabilityTransportHelperLib/BaseManageabilityTransportHelper.inf
+
+[PcdsFixedAtBuild]
+  gEfiMdePkgTokenSpaceGuid.PcdDebugPropertyMask|0x1E
+  gEfiMdePkgTokenSpaceGuid.PcdIpmiKcsIoBaseAddress|0xCA2
+  gManageabilityPkgTokenSpaceGuid.PcdIpmiKcsIoCmdAddress|0xCA3
+  gManageabilityPkgTokenSpaceGuid.PcdKcsStatusCheckTimeout|2500
+
 [Components]
   #
   # Build HOST_APPLICATION that tests ManageabilityPkg
   #
   ManageabilityPkg/Library/IpmiPlatformInitLibNull/GoogleTest/IpmiPlatformInitLibNullGoogleTest.inf
+  ManageabilityPkg/Library/ManageabilityTransportKcsLib/GoogleTest/KcsRecoveryGoogleTest.inf
+  ManageabilityPkg/Universal/KcsRecoveryTestPei/GoogleTest/KcsRecoveryTestPeiGoogleTest.inf {
+    <LibraryClasses>
+      MemoryAllocationLib|MdePkg/Test/Mock/Library/GoogleTest/MockMemoryAllocationLib/MockMemoryAllocationLib.inf
+    <PcdsFixedAtBuild>
+      gManageabilityPkgTokenSpaceGuid.PcdKcsRecoveryTestMode|0
+  }
