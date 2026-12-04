@@ -11,6 +11,12 @@
 
 #define IP6_GET_TICKS(Ms)  (((Ms) + IP6_TIMER_INTERVAL_IN_MS - 1) / IP6_TIMER_INTERVAL_IN_MS)
 
+// MU_CHANGE [BEGIN] - Name fixed Neighbor Discovery option lengths (VULN-220792)
+// RFC 4861 Sections 4.6.2 and 4.6.4 specify lengths in units of 8 octets.
+#define IP6_PREFIX_INFO_OPTION_LENGTH  4
+#define IP6_MTU_OPTION_LENGTH          1
+// MU_CHANGE [END] - Name fixed Neighbor Discovery option lengths (VULN-220792)
+
 enum {
   IP6_INF_ROUTER_LIFETIME = 0xFFFF,
 

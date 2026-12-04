@@ -134,18 +134,22 @@ Ip6IsOptionValid (
   return TRUE;
 }
 
+// MU_CHANGE [BEGIN] - Clarify Neighbor Discovery option list validation (VULN-220792)
+
 /**
-  Validate the IP6 option format for both the packets we received
-  and that we will transmit. It supports the defined options in Neighbor
-  Discovery messages.
+  Validate the entire option list in a Neighbor Discovery message.
+  Check option headers, lengths, and buffer bounds for every option.
+  Unrecognized option types are accepted if their lengths are nonzero and
+  their declared sizes fit within the supplied option area.
 
-  @param[in]  Option            The first byte of the option.
-  @param[in]  OptionLen         The length of the whole option.
+  @param[in]  Option            The first byte of the option list.
+  @param[in]  OptionLen         The total length of the option area, in bytes.
 
-  @retval TRUE     The option is properly formatted.
-  @retval FALSE    The option is malformatted.
+  @retval TRUE     The entire option list is properly formatted.
+  @retval FALSE    The option area is truncated or an option is malformed.
 
 **/
+// MU_CHANGE [END] - Clarify Neighbor Discovery option list validation (VULN-220792)
 BOOLEAN
 Ip6IsNDOptionValid (
   IN UINT8   *Option,
@@ -172,24 +176,31 @@ Ip6IsNDOptionValid (
   Offset = 0;
 
   //
+  // MU_CHANGE [BEGIN] - Validate Neighbor Discovery option headers (VULN-220792)
   // RFC 4861 states that Neighbor Discovery packet can contain zero or more
-  // options. Start processing the options if at least Type + Length fields
-  // fit within the input buffer.
+  // options.
   //
-  while (Offset + sizeof (IP6_OPTION_HEADER) - 1 < OptionLen) {
+  while (Offset < OptionLen) {
+    if (Offset + sizeof (IP6_OPTION_HEADER) > OptionLen) {
+      return FALSE;
+    }
+
+    // MU_CHANGE [END] - Validate Neighbor Discovery option headers (VULN-220792)
+
     OptionHeader = (IP6_OPTION_HEADER *)(Option + Offset);
     Length       = (UINT16)OptionHeader->Length * 8;
 
+    // MU_CHANGE [BEGIN] - Name fixed Neighbor Discovery option lengths (VULN-220792)
     switch (OptionHeader->Type) {
       case Ip6OptionPrefixInfo:
-        if (Length != 32) {
+        if (Length != IP6_PREFIX_INFO_OPTION_LENGTH * 8) {
           return FALSE;
         }
 
         break;
 
       case Ip6OptionMtu:
-        if (Length != 8) {
+        if (Length != IP6_MTU_OPTION_LENGTH * 8) {
           return FALSE;
         }
 
@@ -204,28 +215,15 @@ Ip6IsNDOptionValid (
         break;
     }
 
-    //
-    // Check whether recognized options are within the input buffer's scope.
-    //
-    switch (OptionHeader->Type) {
-      case Ip6OptionEtherSource:
-      case Ip6OptionEtherTarget:
-      case Ip6OptionPrefixInfo:
-      case Ip6OptionRedirected:
-      case Ip6OptionMtu:
-        if (Offset + Length > (UINT32)OptionLen) {
-          return FALSE;
-        }
+    // MU_CHANGE [END] - Name fixed Neighbor Discovery option lengths (VULN-220792)
 
-        break;
-
-      default:
-        //
-        // Unrecognized options can be either valid (but unused) or invalid
-        // (garbage in between or right after valid options). Silently ignore.
-        //
-        break;
+    // MU_CHANGE [BEGIN] - Validate Neighbor Discovery option bounds (VULN-220792)
+    // Check whether the option is within the input buffer's scope.
+    if (Offset + Length > (UINT32)OptionLen) {
+      return FALSE;
     }
+
+    // MU_CHANGE [END] - Validate Neighbor Discovery option bounds (VULN-220792)
 
     //
     // Advance to the next option.

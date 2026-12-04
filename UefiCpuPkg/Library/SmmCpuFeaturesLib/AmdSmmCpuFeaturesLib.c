@@ -18,6 +18,7 @@ SPDX-License-Identifier: BSD-2-Clause-Patent
 #include <Library/MmSaveStateLib.h>
 #include <Library/HobLib.h>
 #include <Register/Amd/Msr.h>
+#include <Library/LocalApicLib.h>
 
 // EFER register LMA bit
 #define LMA  BIT10
@@ -314,6 +315,37 @@ SmmCpuFeaturesRendezvousEntry (
   IN UINTN  CpuIndex
   )
 {
+  UINTN   ApicBase;
+  UINT64  SmramBase;
+  UINT64  SmramMask;
+  UINT64  SmramSize;
+
+  if (!FeaturePcdGet (PcdSmrrEnable)) {
+    return;
+  }
+
+  ApicBase  = GetLocalApicBaseAddress ();
+  SmramBase = AsmReadMsr64 (AMD_64_SMM_ADDR);
+  SmramMask = AsmReadMsr64 (AMD_64_SMM_MASK);
+  //
+  // Bits [13:8] of AMD_64_SMM_MASK (0x6600) encode control/type fields and
+  // must be stripped before inverting to recover the SMRAM size.
+  //
+  SmramSize = (~(SmramMask & ~(UINT64)0x6600) & 0xFFFFFFFF) + 1;
+  if (((UINT64)ApicBase < SmramBase + SmramSize) &&
+      ((UINT64)ApicBase + SIZE_4KB > SmramBase))
+  {
+    DEBUG ((
+      DEBUG_ERROR,
+      "CPU[%d]: APIC base 0x%lx overlaps SMRAM [0x%lx, 0x%lx)\n",
+      CpuIndex,
+      (UINT64)ApicBase,
+      SmramBase,
+      SmramBase + SmramSize
+      ));
+    ASSERT (FALSE);
+    CpuDeadLoop ();
+  }
 }
 
 /**

@@ -85,6 +85,32 @@ TEST_F (Ip6OptionValidationTest, TruncatedOptionShouldReturnFalse) {
   EXPECT_FALSE (Ip6IsNDOptionValid (option, optionLen));
 }
 
+// MU_CHANGE [BEGIN] - Add Neighbor Discovery option validation regressions (VULN-220792)
+// Test Description:
+// A valid option followed by a truncated option header should return false
+TEST_F (Ip6OptionValidationTest, TrailingPartialOptionHeaderShouldReturnFalse) {
+  UINT8  option[] = { 0x3f, 1, 0, 0, 0, 0, 0, 0, 0x01 };
+
+  EXPECT_FALSE (Ip6IsNDOptionValid (option, sizeof (option)));
+}
+
+// Test Description:
+// A well-formed unknown option should return true
+TEST_F (Ip6OptionValidationTest, WellFormedUnknownOptionShouldReturnTrue) {
+  UINT8  option[] = { 0x3f, 1, 0, 0, 0, 0, 0, 0 };
+
+  EXPECT_TRUE (Ip6IsNDOptionValid (option, sizeof (option)));
+}
+
+// Test Description:
+// An unknown option that exceeds the buffer should return false
+TEST_F (Ip6OptionValidationTest, UnknownOptionOverrunningBufferShouldReturnFalse) {
+  UINT8  option[] = { 0x3f, 2, 0, 0, 0, 0, 0, 0 };
+
+  EXPECT_FALSE (Ip6IsNDOptionValid (option, sizeof (option)));
+}
+// MU_CHANGE [END] - Add Neighbor Discovery option validation regressions (VULN-220792)
+
 // Test Description:
 // Ip6OptionPrefixInfo Option with zero length should return false
 TEST_F (Ip6OptionValidationTest, OptionWithZeroLengthShouldReturnFalse) {
